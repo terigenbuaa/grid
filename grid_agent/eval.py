@@ -23,9 +23,14 @@ def evaluate(cfg: EvalConfig, env_cfg: EnvConfig, feat_cfg: FeatureConfig):
 
     scores = []
     steps_list = []
+    limit_list = []
     for ep in range(cfg.episodes):
         env.seed(cfg.seed + ep)
         obs = env.reset()
+        episode_limit = getattr(obs, "max_step", None)
+        if episode_limit is None:
+            episode_limit = env.max_episode_duration
+        episode_limit = min(cfg.max_steps, int(episode_limit))
         done = False
         total_reward = 0.0
         steps = 0
@@ -36,14 +41,17 @@ def evaluate(cfg: EvalConfig, env_cfg: EnvConfig, feat_cfg: FeatureConfig):
             steps += 1
         scores.append(total_reward)
         steps_list.append(steps)
+        limit_list.append(episode_limit)
+        survival_rate = steps / episode_limit if episode_limit > 0 else 0.0
         print(
             f"Episode {ep+1}/{cfg.episodes} reward: {total_reward:.3f} "
-            f"steps: {steps}"
+            f"steps: {steps} limit: {episode_limit} survival: {survival_rate:.2%}"
         )
 
     print(
         f"Average reward: {float(np.mean(scores)):.3f} "
-        f"avg steps: {float(np.mean(steps_list)):.1f}"
+        f"avg steps: {float(np.mean(steps_list)):.1f} "
+        f"avg limit: {float(np.mean(limit_list)):.1f}"
     )
 
 

@@ -27,7 +27,11 @@ class LinearDispatchPolicy:
 
     def act(self, obs, action_space) -> object:
         feats = build_features(obs, self.feature_cfg)
-        raw = self.weights @ feats + self.bias
+        # Compute in float64 to reduce overflow risk, then sanitize.
+        # Grid2Op / pandapower can leave FP exception flags set; suppress spurious warnings here.
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            raw = self.weights.astype(np.float64) @ feats.astype(np.float64) + self.bias.astype(np.float64)
+        raw = np.nan_to_num(raw, nan=0.0, posinf=0.0, neginf=0.0).astype(np.float32)
 
         # Apply redispatch bounds
         max_up = obs.gen_max_ramp_up

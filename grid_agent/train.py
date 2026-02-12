@@ -28,7 +28,7 @@ def evaluate_candidate(env, policy: LinearDispatchPolicy, max_steps: int, episod
 
 def train(cfg: TrainConfig, env_cfg: EnvConfig, feat_cfg: FeatureConfig):
     np.random.seed(cfg.seed)
-    env = make_env(env_cfg.env_name, test=False, seed=env_cfg.seed)
+    env = make_env(env_cfg.env_name, test=env_cfg.test, seed=env_cfg.seed)
     obs = env.reset()
 
     n_gen = env.n_gen
@@ -95,12 +95,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=TrainConfig.seed)
     parser.add_argument("--artifact", type=str, default=TrainConfig.artifact_path)
     parser.add_argument("--env-name", type=str, default=EnvConfig.env_name)
+    parser.add_argument("--test", action="store_true", help="Use development/test environment")
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
-    env_cfg = EnvConfig(env_name=args.env_name, test=False, seed=args.seed)
+    env_cfg = EnvConfig(env_name=args.env_name, test=args.test, seed=args.seed)
     feat_cfg = FeatureConfig()
     train_cfg = TrainConfig(
         iterations=args.iterations,

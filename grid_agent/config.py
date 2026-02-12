@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass
 class EnvConfig:
-    env_name: str = "l2rpn_case14_sandbox"
+    env_name: str = "rte_case14_redisp" # "l2rpn_case14_sandbox"# "rte_case118_example"
     test: bool = False
     seed: int = 0
 
